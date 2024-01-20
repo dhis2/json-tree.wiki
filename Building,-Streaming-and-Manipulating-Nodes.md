@@ -9,17 +9,19 @@ output in a convenient and flexible way.
 
 Ad-hoc creation of `JsonNode`:
 
-    JsonNode obj = JsonBuilder.createObject(
-        obj -> obj.addString( "name","value" ));
+```java
+JsonNode obj = JsonBuilder.createObject(obj -> obj.addString( "name","value" ));
     
-    String json = obj.getDeclaration();
+String json = obj.getDeclaration();
+```
 
 ## Writing Nodes to a Stream
 
 Directly writing JSON to an output stream:
 
-    JsonBuilder.streamObject( out, 
-        obj -> obj.addString( "name", "value" ) );
+```java
+JsonBuilder.streamObject( out, obj -> obj.addString( "name", "value" ) );
+```
 
 ## Manipulating JSON Trees
 
