@@ -7,7 +7,8 @@ which exposes all node types as `JsonNode`.
 | `JsonValue` API                                                      | `JsonNode` API                                             |
 |----------------------------------------------------------------------|------------------------------------------------------------|
 | `JsonValue#node()` =>                                                | <= `JsonValue.of(node)`                                    |
-| **virtual** 👻                                                       | **actual** ☠️                                              |
+| `JsonMixed#node()` =>                                                | <= `JsonMixed.of(node)`                                    |
+| **virtual** 👻                                                       | **actual** ☠️                                               |
 | high level abstraction                                               | low level abstraction                                      |
 | the JSON assumed                                                     | the actual JSON                                            |
 | navigation without requiring existence (no exceptions)               | navigation demands existence (otherwise throws exceptions) |
