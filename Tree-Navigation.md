@@ -17,9 +17,11 @@ Tree Navigation
 
 Drilling down...
 
-    JsonString str=root.getObject("a").getArray("b").getString(3)
-    // or
-    JsonString str=root.getString("a.b[3]")
+```java
+JsonString str=root.getObject("a").getArray("b").getString(3)
+// is the same as
+JsonString str=root.getString("a.b[3]")
+```
 
 Traversing the **actual** tree to find nodes
 
