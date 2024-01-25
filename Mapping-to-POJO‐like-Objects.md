@@ -1,3 +1,6 @@
+> [!WARNING]
+> The documentation below has not been updated to the newest version
+
 Mapping to actual POJO objects defined as `class` would negate many of the key benefits of the on demand 
 parsing and accessing the virtual tree API provides. This is why the mapping feature is slightly different
 in this library. 
