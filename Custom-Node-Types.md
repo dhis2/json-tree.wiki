@@ -1,3 +1,6 @@
+> [!WARNING]
+> The documentation below has not been updated to the newest version
+
 The `JsonValue` API can easily be extended with user defined types by simply declaring an interface with `default`
 methods.
 
