@@ -1,3 +1,6 @@
+> [!WARNING]
+> The documentation below has not been updated to the newest version
+
 As the `JsonValue` represents a virtual or expected tree the API to search this
 tree is quite limited as any search has to build upon the `JsonNode` API which
 reflects the actual tree.
