@@ -1,3 +1,6 @@
+> [!WARNING]
+> The documentation below has not been updated to the newest version
+
 While the actual `JsonNode` tree is immutable and never changed for any
 virtual `JsonValue` tree layered on top of it the virtual tree can be virtually
 transformed. This means looking at the same tree through a lens that maps the
