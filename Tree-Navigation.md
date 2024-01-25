@@ -1,3 +1,6 @@
+> [!WARNING]
+> The documentation below has not been updated to the newest version
+
 "Casting" to Node Types (casting does not check that actual document matches the target)
 
 * `T           as(Class<T extends JsonValue> type)`
