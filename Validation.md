@@ -31,8 +31,81 @@ Validations include:
 
 
 ## Usage
+The primary way to add validation to a property is to annotate the method with `@Validation` and use one or more of the annotation attributes to add validations. 
+
+```java
+interface User extends JsonObject {
+
+  @Validation(pattern = "[a-z]+", minLength=8, maxLength=20)
+  default String username() {
+    return getString("username").string();
+  }
+}
+```
+Alternatively to `@Validation` meta-annotations can be used.
+These are annotations that themselves are annotated with `@Validation`. 
+`@Required` is an example of such a meta-annotation.
+Users can easily define their own.
+
+For example,
+```java
+@Target( ElementType.METHOD )
+@Retention( RetentionPolicy.RUNTIME )
+@Validation( required = NO )
+public @interface Optional {}
+```
+
+## Required
+An annotation like `@Optional` can make sense since `minLength`, `minItems` and `minProperties` all make a property _implicitly required_.
+That means they are required as long as their `required` evaluates to `AUTO` (the default). 
+With an `@Optional` annotation like above user then can explicitly declare it non-required.
+
+All properties that use primitive return types are also considered _implicitly required_.
+But they might use a default so they are actually not required, for example:
+
+```java
+interface User extends JsonObject {
+
+  @Optional
+  default boolean expired() {
+    return getBoolean("expired").booleanValue(false);
+  }
+}
+```
 
 ## Precedence
+`@Validation` restrictions can be declared in several places.
+
+Validation that are always given for a specific Java type can be annotated on that type.
+
+```java 
+@Validation(type=STRING, pattern="[a-zA-Z0-9]{11}")
+record ID(String id) {}
+
+interface User extends JsonObject {
+
+  default ID getId() {
+   return getString("id").parsed(ID::new);
+  }
+}
+```
+
+Or the annotation is placed on the property method or its return return type
+```java
+interface User extends JsonObject {
+
+  @Required
+  default List<@Validation(maxLength=20) String> names() {
+    return getArray("names").stringValues();
+  }
+}
+```
+Here `names` is required and each name has a `maxLength` of 20.
+
+> [!IMPORTANT]
+> When multiple annotations are affecting a property the restrictions declared on the method and return type override the restrictions declared on Java types. However, independent restrictions are merged. For example, using the `ID` type limits `type` to STRING and requires a certain `pattern` to match. If a property using `ID` is now annotated `@Required` the `required=YES` restriction is added on top of the restriction from the `ID` Java type. If on the other hand `ID` would also include `required=YES` and the method gets annotated `@Optional` the `required=NO` from the `@Optional` annotation overrides the `required=YES` declared for `ID`. 
+
+## Item Validation
 
 ## Custom Validators
 
