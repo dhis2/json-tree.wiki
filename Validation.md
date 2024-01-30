@@ -1,3 +1,7 @@
+> [!TIP]
+> This page is written so that later sections build upon earlier ones. 
+> For inexperienced users it is recommended to read it start to finish.
+
 ## Features
 Most of the validations specified by the [JSON schema](https://json-schema.org/) are supported.
 However, since annotations are used to add validation to a property method some of the validations work slightly different than specified so that each targets the annotated method's value. For example _required_ is specified on each required property instead of specifying a list of required properties on their parent. This is also to avoid string name references to be required that are not safe to refactor. 
@@ -55,7 +59,7 @@ For example,
 public @interface Optional {}
 ```
 
-## Required
+## Implicitly Required
 An annotation like `@Optional` can make sense since `minLength`, `minItems` and `minProperties` all make a property _implicitly required_.
 That means they are required as long as their `required` evaluates to `AUTO` (the default). 
 With an `@Optional` annotation like above user then can explicitly declare it non-required.
@@ -142,5 +146,55 @@ interface IntList extends JsonList<JsonInteger> { }
 
 
 ## Custom Validators
+If no combination of the provided validations is sufficient users can declare their own using `@Validator`.
+The annotation refers to a `record` class that implements the `@Validation.Validator` interface.
+
+```java
+record DateValidator() implements Validation.Validator {
+  public void validate( JsonMixed value, Consumer<Error> addError ) {
+    if (!value.isString()) return;
+    try { 
+      LocalDate.parse(value.string());
+    } catch (Exception ex) {
+      addError.accept(Error.of(Rule.CUSTOM, value, "not a valid date: %s", value.string());
+    }
+  }
+}
+```
+
+> [!IMPORTANT]
+> Custom validators should always assume they are called with any type of JSON node depending on what was present in the actual input.
+> It is good practice to **ignore** types that are not suited for validation according to the value's semantic.
+> Any type mismatches should be caught by using `@Validation(type=)`.
+
+To use a custom validator simply annotate the property with `@Validator`
+
+```java
+interface User extends JsonObject {
+  
+  @Validator( DateValidator.class )
+  default String dateOfBirth() {
+    return getString("dateOfBirth").string();
+  }
+}
+```
+
+Users can equally define their own validator meta-annotations
+```java
+@Target( ElementType.METHOD )
+@Retention( RetentionPolicy.RUNTIME )
+@Validator( DateValidator.class )
+public @interface Date {}
+```
+to reuse the same validation without having to link to the specific validator in all usage sites
+```java
+interface User extends JsonObject {
+  
+  @Date
+  default String dateOfBirth() {
+    return getString("dateOfBirth").string();
+  }
+}
+```
 
 ## Dependent Required
