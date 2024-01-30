@@ -1,6 +1,6 @@
 > [!TIP]
 > This page is written so that later sections build upon earlier ones. 
-> For inexperienced users it is recommended to read it start to finish.
+> For users not familiar with the features yet it is recommended to read it start to finish.
 
 ## Features
 Most of the validations specified by the [JSON schema](https://json-schema.org/) are supported.
@@ -198,3 +198,79 @@ interface User extends JsonObject {
 ```
 
 ## Dependent Required
+Dependent requires is used to declare properties as requires if certain conditions are met. 
+
+The general principle used here are named groups of properties. 
+A property can be added to a group by adding the groups name to the `dependentRequired` list of group names.
+The group names are picked by the user so that each is unique within the annotated type.
+
+In the simplest form a group declares a set of codependent properties. 
+That means if one of them is present all of them must be present.
+
+```java
+interface User extends JsonObject {
+
+  @Validation(dependentRequired="name")
+  default String getFirstName() { return getString("firstName").string(); }
+
+  @Validation(dependentRequired="name")
+  default String getLastName() { return getString("lastName").string(); }
+
+}
+```
+In the case of codependent properties they all have the role of a trigger and a dependent property at the same time.
+None of them is marked with a trigger condition, which will be explained in the following section.
+
+In more advanced groups the member properties are split into roles of a trigger (with condition) and properties 
+which are then required. Triggers are marked with their trigger condition, whereas those properties that
+are then required are not marked.
+
+The common case is to trigger a group if a certain property is present.
+It marks the group name with a `!` suffix.
+
+For example, when the first name is given, the last name must also be given:
+```java
+interface User extends JsonObject {
+
+  @Validation(dependentRequired="name!")
+  default String getFirstName() { return getString("firstName").string(); }
+
+  @Validation(dependentRequired="name")
+  default String getLastName() { return getString("lastName").string(); }
+}
+```
+
+The opposite is to trigger a group when a property is absent (undefined).
+Such a trigger is marked with a `?` suffix.
+
+For example, when no `email` is given the `oauth` is required.
+```java
+interface User extends JsonObject {
+
+  @Validation(dependentRequired="login?")
+  String email() { return getString("email").string();
+
+  @Validation(dependentRequired="login")
+  String oauth() { return getString("oauth").string();
+}
+```
+
+A group may have more than one trigger property.
+In that case they all have to the satisfied to trigger.
+It is possible to mix present and absent triggers in a group.
+
+Lastly a dependent required property can be marked as mutual exclusive using the `^` suffix.
+
+For example, to require either an email or an oauth login:
+```java
+interface User extends JsonObject {
+
+  @Validation(dependentRequired="login^")
+  String email() { return getString("email").string();
+
+  @Validation(dependentRequired="login^")
+  String oauth() { return getString("oauth").string();
+}
+```
+The _mutual exclusive_ marker can be mixed and combined with `!` and `?` triggers.
+ 
