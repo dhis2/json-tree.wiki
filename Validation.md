@@ -106,6 +106,40 @@ Here `names` is required and each name has a `maxLength` of 20.
 > When multiple annotations are affecting a property the restrictions declared on the method and return type override the restrictions declared on Java types. However, independent restrictions are merged. For example, using the `ID` type limits `type` to STRING and requires a certain `pattern` to match. If a property using `ID` is now annotated `@Required` the `required=YES` restriction is added on top of the restriction from the `ID` Java type. If on the other hand `ID` would also include `required=YES` and the method gets annotated `@Optional` the `required=NO` from the `@Optional` annotation overrides the `required=YES` declared for `ID`. 
 
 ## Item Validation
+For complex JSON types ARRAY and OBJECT the items can be restricted independently from the container.
+Either by annotating the container with `@Items` or by using return type annotations. 
+
+```java
+interface User extends JsonObject {
+
+  @Items(@Validation(maxLength=20))
+  default List<String> names() { return getArray("names").stringValues(); }
+}
+```
+is identical to
+```java
+interface User extends JsonObject {
+
+  default List<@Validation(maxLength=20) String> names() { return getArray("names").stringValues(); }
+}
+```
+The benefit of using the latter is that add validations to multiple levels
+```java
+interface User extends JsonObject {
+
+  default List<@Validation(minItems=1) List<@Validation(uniqueItems=YES) Point> points() {
+    // ...
+  }
+}
+```
+
+`@Items` can also be used to create dedicated complex types, for example:
+```java
+@Validation(type=ARRAY)
+@Items(@Validation(type=INTEGER))
+interface IntList extends JsonList<JsonInteger> { }
+```
+
 
 ## Custom Validators
 
