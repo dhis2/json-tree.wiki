@@ -255,9 +255,30 @@ interface User extends JsonObject {
 }
 ```
 
+Triggers can also be based on the current string value of a property.
+
+```java
+interface JsonPatch extends JsonObject {
+
+  @Validation(dependentRequired= {"add=add", "=move"})
+  String getOperation() { return getString("op").string();
+
+  @Validation(dependentRequired="add")
+  JsonMidex getValue() { return get("value", JsonMixed.class);
+
+  @Validation(dependentRequired="move")
+  String getFrom() { return getString("from").string();
+}
+```
+A equals comparing trigger uses a suffix `=` after the group name 
+followed by the value that triggers the group, e.g `add=add`. 
+If group name and value are the same the group can be omitted, e.g. `move`.
+So the `value` property is required when `op` equals `add`, and `from`
+is required when `op` equals `move`. 
+
 A group may have more than one trigger property.
 In that case they all have to the satisfied to trigger.
-It is possible to mix present and absent triggers in a group.
+It is possible to mix present and absent and equals triggers in a group.
 
 Lastly a dependent required property can be marked as mutual exclusive using the `^` suffix.
 
