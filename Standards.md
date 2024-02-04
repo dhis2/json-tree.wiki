@@ -3,7 +3,7 @@ This page captures the implemented standards and how this library deviates from 
 ## [JSON](https://www.json.org/)
 > [!Warning]
 > ### Noncompliant
-> * **Edge case**: the empty path means _self_ or _root_ and cannot be used to select an object's property with empty name 
+> * **Edge case**: the empty path means _self_ or _root_ and cannot be used to select an object's property with empty name but the alternative path syntax `{}` (`{<property>}` for the property with empty name) can be used instead
 
 ## [JSON Schema Validation](https://json-schema.org/)
 This library only implements the [Vocabulary for Structural Validation](https://json-schema.org/draft/2020-12/json-schema-validation#name-a-vocabulary-for-structural) part of the specification. 
