@@ -23,7 +23,7 @@ Therefore all validations are declared on the property method they affect and no
 > ### Noncompliant
 > * **Divination**: [`required`](https://json-schema.org/draft/2020-12/json-schema-validation#name-required) and
     [`dependentRequired`](https://json-schema.org/draft/2020-12/json-schema-validation#name-dependentrequired) are not satisfied by a property that is defined `null` unless also used with `acceptNull()`
-> * **Extension**: This library's variant of [`dependentRequired`](https://json-schema.org/draft/2020-12/json-schema-validation#name-dependentrequired) supports a richer sets of conditions and therefore uses a slightly different method of declaration
+> * **Extension**: This library's variant of [`dependentRequired`](https://json-schema.org/draft/2020-12/json-schema-validation#name-dependentrequired) supports more types of conditions and therefore uses a slightly different way of declaration
 
 ## [JSON Patch](https://jsonpatch.com/) - [RFC-6902](https://datatracker.ietf.org/doc/html/rfc6902)
 WIP
