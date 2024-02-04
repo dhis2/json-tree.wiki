@@ -1,4 +1,6 @@
-This page captures the implemented standards and how this library deviates from the specifications.
+This page captures the standards implemented by this library and how it deviates from the specifications.
+
+The deviations are on purpose to provide a more uniform and easy to use tool.
 
 ## [JSON](https://www.json.org/)
 > [!Warning]
