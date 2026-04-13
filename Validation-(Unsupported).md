@@ -37,3 +37,11 @@ If `contains` is added this way `minContains` and `maxContains` should also be a
 int minContains() default -1;
 int maxContains() default -1;
 ```
+
+### Object `additionalProperties`
+The `additionalProperties` that might be useful in context of JSON in Java is the variant to allow (`true`) or disallow (`false`) properties not contained in the JSON schema. ATM when mapping JSON to Java additional properties are generally ignored. Giving control to disallow it does not add much value but it would require linking validation with the Java model more tightly. 
+If we were to add it in `@Validation` it would take this form:
+
+```java
+YesNo additionalProperties() default YesNo.Auto;
+```
