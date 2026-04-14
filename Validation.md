@@ -198,11 +198,11 @@ interface User extends JsonObject {
 ```
 
 ## Dependent Required
-Dependent requires is used to declare properties as requires if certain conditions are met. 
+Dependent requires is used to declare properties as required if a specific conditions is met. 
 
-The general principle used here are named groups of properties. 
-A property can be added to a group by adding the groups name to the `dependentRequired` list of group names.
-The group names are picked by the user so that each is unique within the annotated type.
+To relate object properties with each other they are given the same group name in the list of `dependentRequired` conditions.
+These names are user defined and must be unique within the context of the annotated class to group properties added to same 
+group into a dependent required relation. A property can be in multiple groups.
 
 In the simplest form a group declares a set of codependent properties. 
 That means if one of them is present all of them must be present.
@@ -210,47 +210,46 @@ That means if one of them is present all of them must be present.
 ```java
 interface User extends JsonObject {
 
-  @Validation(dependentRequired="name")
+  @Validation(dependentRequired=".name")
   default String getFirstName() { return getString("firstName").string(); }
 
-  @Validation(dependentRequired="name")
+  @Validation(dependentRequired=".name")
   default String getLastName() { return getString("lastName").string(); }
 
 }
 ```
-In the case of codependent properties they all have the role of a trigger and a dependent property at the same time.
-None of them is marked with a trigger condition, which will be explained in the following section.
+In the case of codependent properties they all have the same group name `.name`.
+None of them is marked with a trigger condition, as well will see in the following section.
 
-In more advanced groups the member properties are split into roles of a trigger (with condition) and properties 
-which are then required. Triggers are marked with their trigger condition, whereas those properties that
-are then required are not marked.
+In more advanced groups the member properties are split into triggers (properties with a trigger condition) 
+and dependent properties (properties with the same group but no trigger condition). 
 
-The common case is to trigger a group if a certain property is present.
-It marks the group name with a `!` suffix.
+A common case is to make the dependent properties of a group required if a certain property is present.
+That property adds the present trigger condition `[=*]` (think: has any value) to the group.
 
 For example, when the first name is given, the last name must also be given:
 ```java
 interface User extends JsonObject {
 
-  @Validation(dependentRequired="name!")
+  @Validation(dependentRequired=".name[=*]")
   default String getFirstName() { return getString("firstName").string(); }
 
-  @Validation(dependentRequired="name")
+  @Validation(dependentRequired=".name")
   default String getLastName() { return getString("lastName").string(); }
 }
 ```
 
 The opposite is to trigger a group when a property is absent (undefined).
-Such a trigger is marked with a `?` suffix.
+Such a trigger is marked with absent trigger condition `[=?]` suffix.
 
 For example, when no `email` is given the `oauth` is required.
 ```java
 interface User extends JsonObject {
 
-  @Validation(dependentRequired="login?")
+  @Validation(dependentRequired=".crendentials[=?]")
   String email() { return getString("email").string();
 
-  @Validation(dependentRequired="login")
+  @Validation(dependentRequired=".crendentials")
   String oauth() { return getString("oauth").string();
 }
 ```
@@ -260,19 +259,18 @@ Triggers can also be based on the current string value of a property.
 ```java
 interface JsonPatch extends JsonObject {
 
-  @Validation(dependentRequired= {"add=add", "=move"})
+  @Validation(dependentRequired= {".add[=add]", ".move[=move]"})
   String getOperation() { return getString("op").string();
 
-  @Validation(dependentRequired="add")
+  @Validation(dependentRequired=".add")
   JsonMidex getValue() { return get("value", JsonMixed.class);
 
-  @Validation(dependentRequired="move")
+  @Validation(dependentRequired=".move")
   String getFrom() { return getString("from").string();
 }
 ```
-A equals comparing trigger uses a suffix `=` after the group name 
-followed by the value that triggers the group, e.g `add=add`. 
-If group name and value are the same the group can be omitted, e.g. `move`.
+A equals comparing trigger uses a equals trigger condition `[={value}]` after the group name 
+followed by the value that triggers the group, e.g `.add[=add]`. 
 So the `value` property is required when `op` equals `add`, and `from`
 is required when `op` equals `move`. 
 
@@ -280,18 +278,18 @@ A group may have more than one trigger property.
 In that case they all have to the satisfied to trigger.
 It is possible to mix present and absent and equals triggers in a group.
 
-Lastly a dependent required property can be marked as mutual exclusive using the `^` suffix.
+Lastly a dependent required property can be marked as mutual exclusive using the `*` suffix after the group name.
 
 For example, to require either an email or an oauth login:
 ```java
 interface User extends JsonObject {
 
-  @Validation(dependentRequired="login^")
+  @Validation(dependentRequired="login*")
   String email() { return getString("email").string();
 
-  @Validation(dependentRequired="login^")
+  @Validation(dependentRequired="login*")
   String oauth() { return getString("oauth").string();
 }
 ```
-The _mutual exclusive_ marker can be mixed and combined with `!` and `?` triggers.
+The _mutual exclusive_ marker can also be combined with triggers to only check exclusivity when the group is triggered.
  
